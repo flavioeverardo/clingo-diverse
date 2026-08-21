@@ -51,6 +51,13 @@ Beyond clingo's own options, `clingo-diverse` adds:
   the program size. More constraints narrow the search further (and can
   push an otherwise-satisfiable program to UNSAT); fewer constraints
   loosen it. `0` (the default) auto-estimates.
+- `--xor-atoms=<name>/<arity>` -- project the XOR constraints onto atoms
+  of this predicate only, discarding every other atom in the program from
+  consideration. Repeatable, to project onto several predicates at once
+  (e.g. `--xor-atoms=assign/2 --xor-atoms=color/1`). Useful when an
+  encoding has auxiliary/bookkeeping atoms that shouldn't influence which
+  answer sets look "different" from each other. Default: every atom in
+  the grounded program is eligible.
 
 ### Examples
 

@@ -77,7 +77,7 @@ class XORPropagator:
         if not literals:
             raise ValueError(
                 "XORPropagator: no eligible atoms found to build XOR "
-                "constraints (check the --diverse-on predicates, if given)"
+                "constraints (check the --xor-atoms predicates, if given)"
             )
 
         if self.__default_s > 0:
