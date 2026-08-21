@@ -5,18 +5,20 @@ Generate diverse answer sets for clingo based on XORs solving.
 `clingo-diverse` is a [clingo](https://potassco.org/clingo/) application. It
 solves an ASP program like plain `clingo`, but registers a propagator that
 adds random XOR/parity constraints over the program's atoms before search
-starts. Restricting the search to assignments that satisfy a handful of
-random parity constraints steers the solver away from whatever region of the
-solution space it would otherwise settle into first, so the resulting models
-are a more diverse sample of the program's answer sets than plain
-enumeration would give you.
+starts. Those constraints filter the solution space down to a random subset
+of it, redirecting the search to a different region than `clingo` would
+otherwise settle into first. From there, clasp enumerates answer sets exactly
+as it normally would, just from within that filtered-down subset -- so the
+resulting models are a more diverse sample of the program's answer sets than
+plain enumeration would give you.
 
 It's a lightweight, sampling-focused take on the same underlying idea as
-Potassco's [xorro](https://github.com/potassco/xorro) system: use random XOR
-constraints, checked via a solver propagator, to steer search away from a
-single region of the solution space -- without xorro's model-counting
-machinery, aimed instead at just producing a diverse handful of answer sets
-with minimal setup.
+Potassco's [xorro](https://github.com/potassco/xorro) system: random XOR
+constraints, checked via a solver propagator, redirect the search to a
+different region of the solution space. Unlike xorro, this version doesn't
+let you declare XOR constraints inside your own ASP encoding -- the
+propagator generates and applies them itself, with no special encoding
+syntax required.
 
 ## Install
 
