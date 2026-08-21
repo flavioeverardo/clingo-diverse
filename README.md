@@ -1,2 +1,2 @@
-# Diverse-ASP
-Generate diverse answer sets based on XORs solving 
+# clingo-diverse
+Generate diverse answer sets for clingo based on XORs solving 
