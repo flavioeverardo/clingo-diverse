@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clingo-diverse"
+version = "0.1.0"
+description = "Generate diverse answer sets for clingo based on XOR/parity constraint solving"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+dependencies = ["clingo>=5.6"]
+
+[project.scripts]
+clingo-diverse = "clingo_diverse:main"
+
+[tool.setuptools]
+packages = ["clingo_diverse"]

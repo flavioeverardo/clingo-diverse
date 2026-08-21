@@ -1,2 +1,76 @@
 # clingo-diverse
-Generate diverse answer sets for clingo based on XORs solving 
+
+Generate diverse answer sets for clingo based on XORs solving.
+
+`clingo-diverse` is a [clingo](https://potassco.org/clingo/) application. It
+solves an ASP program like plain `clingo`, but registers a propagator that
+adds random XOR/parity constraints over the program's atoms before search
+starts. Restricting the search to assignments that satisfy a handful of
+random parity constraints steers the solver away from whatever region of the
+solution space it would otherwise settle into first, so the resulting models
+are a more diverse sample of the program's answer sets than plain
+enumeration would give you.
+
+## Install
+
+```
+pip install -e .
+```
+
+This installs the `clingo-diverse` command (and the `clingo_diverse` Python
+package) alongside its only dependency, `clingo`.
+
+## Usage
+
+```
+clingo-diverse [options] [files]
+```
+
+It's a drop-in replacement for `clingo` -- same encoding/instance files,
+same options (e.g. `-n <models>`, `--seed`, `--const`). No extra setup or
+options are needed to get a diverse sample of answer sets: the propagator
+figures out the eligible atoms from the grounded program and the number of
+XOR constraints to generate on its own.
+
+### Options
+
+Beyond clingo's own options, `clingo-diverse` adds:
+
+- `--plain` -- disable the XOR propagator and fall back to plain ASP
+  solving. Useful for comparing diverse solving against normal clingo
+  enumeration on the same encoding.
+- `--xors=<n>` -- fix the number of random XOR/parity constraints
+  generated per solving thread instead of letting it auto-estimate from
+  the program size. More constraints narrow the search further (and can
+  push an otherwise-satisfiable program to UNSAT); fewer constraints
+  loosen it. `0` (the default) auto-estimates.
+
+### Examples
+
+```
+clingo-diverse -n 4 examples/graph_coloring.lp
+```
+
+`examples/` has a few small instances with many valid answer sets each,
+useful for sanity-checking that diverse solving spreads answer sets out
+rather than clustering around similar ones:
+
+- `choice_rule.lp` -- a bare choice rule with no constraints (every subset
+  of `p(1..20)` is valid); the simplest possible way to see XOR
+  diversification on its own.
+- `graph_coloring.lp` -- 3-coloring of a 6-node graph.
+- `n_queens.lp` -- classic 8-queens (92 solutions).
+- `independent_set.lp` -- independent sets of size >= 4 on a 10-node graph
+  (20 solutions).
+- `subset_sum.lp` -- subsets of 10 weighted items whose total weight falls
+  in a given range.
+
+## How it works
+
+`clingo_diverse.propagator.XORPropagator` builds one random parity
+constraint per XOR (a random subset of the eligible solver literals plus a
+random target parity) for each solving thread during `init()`, then checks
+each candidate total assignment against those constraints in `check()`. On
+a mismatch it hands clasp a nogood and lets clasp's own propagation and
+backtracking take it from there — the propagator itself never directly
+interferes with clasp's search.
