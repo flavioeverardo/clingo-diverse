@@ -85,6 +85,8 @@ class XORPropagator:
         else:
             num_constraints = int(math.log(len(literals) + 1, 2))
 
+        print("XOR Constraints: %s"%num_constraints)
+
         size = max(1, int(len(literals) * self.__ratio))
 
         self.__states = [[] for _ in range(init.number_of_threads)]

@@ -74,3 +74,15 @@ each candidate total assignment against those constraints in `check()`. On
 a mismatch it hands clasp a nogood and lets clasp's own propagation and
 backtracking take it from there — the propagator itself never directly
 interferes with clasp's search.
+
+### A note on UNSAT
+
+Because the XOR constraints are random, they can end up inconsistent with
+the encoding: it's possible for every answer set the encoding would
+otherwise allow to fail every generated parity constraint, leaving no
+answer set that satisfies both at once. When that happens `clingo-diverse`
+reports UNSAT even though the underlying encoding is satisfiable on its
+own -- that's an expected side effect of XOR-based diverse solving, not a
+bug in the encoding. If you hit it, try rerunning (a fresh random draw of
+constraints), lowering `--xors`, or using `--plain` to confirm the
+encoding itself is satisfiable.
