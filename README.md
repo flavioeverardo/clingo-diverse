@@ -11,6 +11,13 @@ solution space it would otherwise settle into first, so the resulting models
 are a more diverse sample of the program's answer sets than plain
 enumeration would give you.
 
+It's a lightweight, sampling-focused take on the same underlying idea as
+Potassco's [xorro](https://github.com/potassco/xorro) system: use random XOR
+constraints, checked via a solver propagator, to steer search away from a
+single region of the solution space -- without xorro's model-counting
+machinery, aimed instead at just producing a diverse handful of answer sets
+with minimal setup.
+
 ## Install
 
 ```
@@ -48,16 +55,20 @@ Beyond clingo's own options, `clingo-diverse` adds:
 ### Examples
 
 ```
-clingo-diverse -n 4 examples/graph_coloring.lp
+clingo-diverse -n 4 examples/choice_rule.lp
 ```
 
-`examples/` has a few small instances with many valid answer sets each,
-useful for sanity-checking that diverse solving spreads answer sets out
-rather than clustering around similar ones:
+`examples/choice_rule.lp` is the main, start-here example: a bare choice
+rule with no constraints at all (every subset of `p(1..10)` is a valid
+answer set). With nothing else in the encoding to get in the way, it's the
+clearest place to see what the XOR constraints alone do to the sampled
+answer sets -- compare it against `clingo-diverse --plain examples/choice_rule.lp`
+to see plain enumeration on the same encoding.
 
-- `choice_rule.lp` -- a bare choice rule with no constraints (every subset
-  of `p(1..20)` is valid); the simplest possible way to see XOR
-  diversification on its own.
+`examples/` also has a few more small instances with many valid answer sets
+each, useful for sanity-checking that diverse solving spreads answer sets
+out rather than clustering around similar ones:
+
 - `graph_coloring.lp` -- 3-coloring of a 6-node graph.
 - `n_queens.lp` -- classic 8-queens (92 solutions).
 - `independent_set.lp` -- independent sets of size >= 4 on a 10-node graph
